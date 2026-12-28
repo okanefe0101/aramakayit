@@ -868,8 +868,9 @@ h2 .ikon {
 #rehberListe li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--satir); }
 #rehberListe span { overflow-wrap: anywhere; }
 #rehberListe li > span { flex: 1; }
-#rehberListe li > input { flex: 1; min-width: 0; }
-#rehberListe li > button { flex: none; }
+#rehberListe li > input { flex: 1; min-width: 0; height: 32px; }
+#rehberListe li > .rehber-duzen { display: flex; flex: none; gap: 6px; }
+#rehberListe .rehber-duzen .onay-dugme { padding: 0; }
 #rehberListe li > .islem-grup { flex: none; }
 #rehberListe li.onay { background: #fdf1f0; }
 #rehberListe li.onay .sade { visibility: hidden; }

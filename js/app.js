@@ -402,14 +402,29 @@
     girdi.autocomplete = 'off';
     girdi.setAttribute('aria-label', 'Yeni ad');
     girdi.value = rehberTaslak;
-    const kaydet = dugme('check', 'Kaydet', '', () => rehberGuncelle(kaydet));
+    const kaydet = dugme('check', 'Güncelle', 'ikon-dugme onay-dugme', () => rehberGuncelle(kaydet));
     girdi.addEventListener('input', girdiTemizle);
     girdi.addEventListener('input', () => { rehberTaslak = girdi.value; rehberBildir(''); });
     girdi.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); if (!kaydet.disabled) rehberGuncelle(kaydet); }
       if (e.key === 'Escape') { e.preventDefault(); rehberDuzenle(null); } // pencere açık kalır
     });
-    li.append(girdi, kaydet, dugme('cancel', 'Vazgeç', 'ikincil', () => rehberDuzenle(null)));
+    // Düzenle ve Sil görünmez kalıp ölçü verir; yeni düğmeler tam üstlerine oturur
+    const yerine = (ikon, metin, ustDugme) => {
+      const kutu = document.createElement('div');
+      kutu.className = 'islem-grup';
+      const olcu = dugme(ikon, metin, 'sade ikon-dugme', () => {});
+      olcu.style.visibility = 'hidden';
+      ustDugme.querySelector('svg').remove(); // yazılar bu genişliğe simgesiz sığar
+      kutu.append(olcu, ustDugme);
+      return kutu;
+    };
+    const grup = document.createElement('div');
+    grup.className = 'rehber-duzen';
+    grup.append(
+      yerine('edit', 'Düzenle', kaydet),
+      yerine('delete', 'Sil', dugme('cancel', 'Vazgeç', 'sade ikon-dugme onay-dugme', () => rehberDuzenle(null))));
+    li.append(girdi, grup);
     return li;
   }
 
