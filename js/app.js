@@ -466,7 +466,7 @@
     const { data, error } = await db.from('rehber').delete().eq('ad', ad).select('ad');
     const yuklendi = await rehberYukle();
     if (error || !data.length) rehberBildir('Silinemedi. Listeyi kontrol edip tekrar deneyin.');
-    else rehberBildir(`Silindi: ${ad}`, 'tamam');
+    else rehberBildir(`Silindi: ${ad}`);
     if (!yuklendi) b.disabled = false;
   }
 

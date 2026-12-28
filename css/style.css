@@ -861,7 +861,8 @@ h2 .ikon {
 .rehber-ust h2 { font-size: 18px; }
 #rehberSayi { color: var(--soluk); font-size: 12px; }
 #rehberPencere form { display: flex; gap: 8px; }
-#rehberPencere p { min-height: 20px; margin: 8px 0; color: var(--hata); font-size: 12px; }
+#rehberPencere p { min-height: 20px; margin: 8px 0; color: var(--hata); font-size: 12px; overflow-wrap: anywhere; }
+#rehberPencere p > * { min-width: 0; }
 #rehberPencere p[data-tur="tamam"] { color: var(--tamam); }
 #rehberListe { max-height: min(440px, 55vh); overflow: auto; margin: 0 0 16px; padding: 0; list-style: none; border-top: 1px solid var(--satir); }
 #rehberListe li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--satir); }
