@@ -415,7 +415,6 @@
       kutu.className = 'islem-grup';
       const olcu = dugme(ikon, metin, 'sade ikon-dugme', () => {});
       olcu.style.visibility = 'hidden';
-      ustDugme.querySelector('svg').remove(); // yazılar bu genişliğe simgesiz sığar
       kutu.append(olcu, ustDugme);
       return kutu;
     };
