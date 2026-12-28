@@ -382,9 +382,12 @@
   // Düzenlenen ad ve henüz kaydedilmemiş hali; liste yeniden çizilse de korunur
   let rehberDuzenlenen = null;
   let rehberTaslak = '';
+  let rehberSilinecek = null;
+  let rehberOnayAni = 0;
 
   function rehberDuzenle(ad) {
     rehberDuzenlenen = ad;
+    rehberSilinecek = null;
     rehberTaslak = ad ?? '';
     rehberBildir('');
     rehberCiz();
@@ -439,16 +442,18 @@
         const li = document.createElement('li');
         const span = document.createElement('span');
         span.textContent = ad;
-        let onay = 0;
-        const b = dugme('delete', 'Sil', 'sade ikon-dugme', () => {
-          if (!onay) {
-            onay = performance.now();
-            b.className = 'tehlike';
-            b.textContent = 'Silmeyi onayla';
-            setTimeout(() => { if (b.isConnected) rehberCiz(); }, 4000);
-          } else if (performance.now() - onay > 400) rehberSil(ad, b);
-        });
-        li.append(span, dugme('edit', 'Düzenle', 'sade ikon-dugme', () => rehberDuzenle(ad)), b);
+        const grup = document.createElement('div');
+        grup.className = 'islem-grup';
+        grup.append(
+          dugme('edit', 'Düzenle', 'sade ikon-dugme', () => rehberDuzenle(ad)),
+          dugme('delete', 'Sil', 'sade ikon-dugme', () => rehberSil(ad)));
+        // Arama listesindeki gibi: onay düğmesi ikisinin üstünü kaplar; çift tıklama yanlışlıkla silmesin
+        if (rehberSilinecek === ad) {
+          li.className = 'onay';
+          grup.append(dugme('alert', 'Silmeyi onayla', 'tehlike ikon-dugme onay-dugme',
+            () => { if (performance.now() - rehberOnayAni > 400) rehberSil(ad); }));
+        }
+        li.append(span, grup);
         return li;
       });
     if (!satirlar.length) {
@@ -461,18 +466,26 @@
     if (odakta) $('rehberDuzenGirdi')?.focus();
   }
 
-  async function rehberSil(ad, b) {
-    b.disabled = true;
+  async function rehberSil(ad) {
+    if (rehberSilinecek !== ad) {
+      rehberSilinecek = ad;
+      rehberOnayAni = performance.now();
+      rehberCiz();
+      setTimeout(() => { if (rehberSilinecek === ad) { rehberSilinecek = null; rehberCiz(); } }, 4000);
+      return;
+    }
+    rehberSilinecek = null;
+    rehberCiz();
     const { data, error } = await db.from('rehber').delete().eq('ad', ad).select('ad');
-    const yuklendi = await rehberYukle();
+    await rehberYukle();
     if (error || !data.length) rehberBildir('Silinemedi. Listeyi kontrol edip tekrar deneyin.');
     else rehberBildir(`Silindi: ${ad}`);
-    if (!yuklendi) b.disabled = false;
   }
 
   $('rehberDugme').addEventListener('click', async () => {
     $('rehberForm').reset();
     rehberDuzenlenen = null;
+    rehberSilinecek = null;
     rehberBildir('');
     rehberCiz();
     $('rehberPencere').showModal();
