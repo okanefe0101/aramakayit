@@ -869,3 +869,4 @@ h2 .ikon {
 #rehberListe li > span { flex: 1; }
 #rehberListe li > input { flex: 1; min-width: 0; }
 #rehberListe li > button { flex: none; }
+#rehberListe li > .ikon-dugme + .ikon-dugme { margin-left: -4px; } /* satır gap 10px - 4px = tablodaki 6px */
