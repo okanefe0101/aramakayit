@@ -457,7 +457,7 @@
       satirlar.push(li);
     }
     $('rehberListe').replaceChildren(...satirlar);
-    $('rehberSayi').textContent = `${rehber.length} ad`;
+    $('rehberSayi').textContent = `${rehber.length} birim/kişi`;
     if (odakta) $('rehberDuzenGirdi')?.focus();
   }
 

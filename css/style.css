@@ -856,7 +856,7 @@ h2 .ikon {
     white-space: nowrap;
 }
 
-#rehberPencere { width: 600px; max-width: calc(100vw - 32px); }
+#rehberPencere { width: 720px; max-width: calc(100vw - 32px); }
 .rehber-ust { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .rehber-ust h2 { font-size: 18px; }
 #rehberSayi { color: var(--soluk); font-size: 12px; }
