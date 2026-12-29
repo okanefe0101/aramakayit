@@ -915,7 +915,7 @@ input:placeholder-shown + button.temizle { display: none; }
 
 /* Dahili düğmesindeki silme ikonu */
 #rehberCipler button { display: inline-flex; align-items: center; gap: 6px; }
-#rehberCipler .ikon { width: 15px; height: 15px; color: var(--soluk); }
+#rehberCipler .ikon { width: 13px; height: 13px; color: var(--soluk); }
 #rehberCipler button:hover .ikon { color: var(--hata); }
 
 /* Rehber listesi: yalnızca ilk satırın üst, son satırın alt köşeleri yuvarlak */
@@ -923,3 +923,7 @@ input:placeholder-shown + button.temizle { display: none; }
 #rehberListe li:first-child button { border-radius: 7px 7px 0 0; }
 #rehberListe li:last-child button { border-radius: 0 0 7px 7px; }
 #rehberListe li:only-child button { border-radius: 7px; }
+
+/* Son satırın altında çizgi yok; dahili düğmesinin yan boşlukları dar */
+#rehberListe li:last-child { border-bottom: 0; }
+#rehberCipler button { padding: 0 8px 0 10px; }
