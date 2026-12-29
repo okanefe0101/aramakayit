@@ -387,6 +387,9 @@
 
   let rehberSecili = null;
   let rehberDuzenliyor = false;
+  // Ok tuşlarıyla seçilen satır (-1: yok)
+  let rehberAktif = -1;
+  let rehberEkleniyor = false;
   // Silme onayı bekleyen: 'ad' ya da dahili numarası
   let rehberOnay = null;
   let rehberOnayAni = 0;
@@ -421,27 +424,39 @@
     if (!rehber.includes(rehberSecili)) { rehberSecili = null; rehberDuzenliyor = false; }
     const ham = $('rehberAra').value.trim();
     const q = sade(ham);
-    const satirlar = [...rehber].sort((a, b) => a.localeCompare(b, 'tr'))
-      .filter((ad) => sade(ad).includes(q) || numaralar(ad).some((d) => d.includes(ham)))
-      .map((ad) => {
-        const li = document.createElement('li');
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.setAttribute('aria-pressed', ad === rehberSecili);
-        const isim = document.createElement('span');
-        isim.textContent = ad;
-        const adet = document.createElement('span');
-        adet.textContent = numaralar(ad).length || '—';
-        b.append(isim, adet);
-        b.addEventListener('click', () => rehberSec(ad));
-        li.append(b);
-        return li;
-      });
+    const eslesen = [...rehber].sort((a, b) => a.localeCompare(b, 'tr'))
+      .filter((ad) => sade(ad).includes(q) || numaralar(ad).some((d) => d.includes(ham)));
+    const satirlar = eslesen.map((ad) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', ad === rehberSecili);
+      const isim = document.createElement('span');
+      isim.textContent = ad;
+      const adet = document.createElement('span');
+      adet.textContent = numaralar(ad).length || '—';
+      b.append(isim, adet);
+      b.addEventListener('click', () => rehberSec(ad));
+      li.append(b);
+      return li;
+    });
+    // Birebir aynı ad yoksa ekleme satırı çıkar; yalnızca rakam yazılması dahili aramasıdır
+    if (ham.length >= 2 && !/^[0-9]+$/.test(ham) && !rehber.some((r) => sade(r) === q)) {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rehber-yeni';
+      b.textContent = `+ “${ham}” adını ekle`;
+      b.addEventListener('click', rehberAdEkle);
+      li.append(b);
+      satirlar.unshift(li);
+    }
     if (!satirlar.length) {
       const li = document.createElement('li');
       li.textContent = rehber.length ? 'Eşleşen kayıt yok.' : 'Rehber boş.';
       satirlar.push(li);
     }
+    satirlar[rehberAktif]?.firstElementChild?.classList.add('aktif');
     const kaydirma = $('rehberListe').scrollTop;
     $('rehberListe').replaceChildren(...satirlar);
     $('rehberListe').scrollTop = kaydirma;
@@ -501,35 +516,60 @@
 
   $('rehberDugme').addEventListener('click', async () => {
     $('rehberForm').reset();
-    $('rehberAra').value = '';
+    rehberAktif = -1;
     rehberSec(null);
     $('rehberPencere').showModal();
     if (!(await rehberYukle())) rehberBildir('Rehber alınamadı. Bağlantıyı kontrol edin.');
   });
   $('rehberKapat').addEventListener('click', () => $('rehberPencere').close());
-  $('rehberAra').addEventListener('input', () => { rehberBildir(''); rehberCiz(); });
 
-  // Yeni ad
-  $('rehberAd').addEventListener('input', girdiTemizle);
-  $('rehberAd').addEventListener('input', () => rehberBildir(''));
-  $('rehberForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const ad = $('rehberAd').value.trim();
-    if (ad.length < 2) { rehberBildir('En az 2 karakter yazın.'); return; }
-    const ayni = rehber.find((r) => sade(r) === sade(ad));
-    if (ayni) { rehberSec(ayni); rehberBildir('Bu ad rehberde zaten var.'); return; }
-    $('rehberEkle').disabled = true;
+  // Tek kutu: hem arar hem yeni ad ekler
+  async function rehberAdEkle() {
+    const ad = $('rehberAra').value.trim();
+    if (rehberEkleniyor || ad.length < 2) return;
+    rehberEkleniyor = true;
     const { error } = await db.from('rehber').insert({ ad });
-    $('rehberEkle').disabled = false;
+    rehberEkleniyor = false;
     if (error) {
       rehberBildir(error.code === '23505' ? 'Bu ad rehberde zaten var.' : 'Eklenemedi. Bağlantıyı kontrol edip tekrar deneyin.');
       return;
     }
     $('rehberForm').reset();
-    $('rehberAra').value = '';
+    rehberAktif = -1;
     await rehberYukle();
     rehberSec(ad);
     rehberBildir(`Eklendi: ${ad}`, 'tamam');
+  }
+
+  $('rehberAra').addEventListener('input', girdiTemizle);
+  $('rehberAra').addEventListener('input', () => {
+    rehberAktif = -1;
+    rehberBildir('');
+    rehberCiz();
+    $('rehberListe').scrollTop = 0;
+  });
+  $('rehberAra').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const adet = $('rehberListe').querySelectorAll('button').length;
+    if (!adet) return;
+    rehberAktif = e.key === 'ArrowDown' ? Math.min(rehberAktif + 1, adet - 1) : Math.max(rehberAktif - 1, 0);
+    rehberCiz();
+    $('rehberListe').querySelector('.aktif')?.scrollIntoView({ block: 'nearest' });
+  });
+  // Enter: okla seçilen satır; yoksa birebir eşleşen ad, ilk eşleşen ad, hiç yoksa yeni ad
+  $('rehberForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const ham = $('rehberAra').value.trim();
+    if (!ham) return;
+    const dugmeler = $('rehberListe').querySelectorAll('button');
+    if (rehberAktif >= 0) { dugmeler[rehberAktif]?.click(); return; }
+    const tam = rehber.find((r) => sade(r) === sade(ham)) ?? dahililer.get(ham);
+    if (tam) { rehberSec(tam); return; }
+    const ilk = $('rehberListe').querySelector('button:not(.rehber-yeni)');
+    if (ilk) ilk.click();
+    else if (ham.length < 2) rehberBildir('En az 2 karakter yazın.');
+    else if (!/^[0-9]+$/.test(ham)) rehberAdEkle();
   });
 
   // Seçili adın dahilileri
@@ -922,6 +962,7 @@
   function arayanIpucuKapat() {
     arayanIpucu = null;
     $('arayan').classList.remove('ipuclu');
+    $('arayan').parentElement.classList.remove('enter-var');
     $('arayanIpucu').hidden = true;
     $('arayanIpucuGizli').textContent = '';
     $('arayanIpucuSoluk').textContent = '';
@@ -945,6 +986,8 @@
     $('arayanIpucuSoluk').textContent = aday.slice(yazilan.length);
     $('arayanIpucu').hidden = false;
     $('arayan').classList.add('ipuclu');
+    // Simge yalnızca önerilen ad dahiliden geliyorsa görünür
+    $('arayan').parentElement.classList.toggle('enter-var', aday === dahiliAdi);
   }
 
   function ipucuKabul() {

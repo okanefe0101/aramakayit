@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://bmvphtfofrtfdpsvcdfb.supabase.co wss://bmvphtfofrtfdpsvcdfb.supabase.co; base-uri 'none'">
-<meta name="APP_BUILD" content="62">
+<meta name="APP_BUILD" content="65">
 <title>Arama Kayıt | Acıbadem</title>
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=1">
-<link rel="stylesheet" href="css/style.css?v=45">
+<link rel="stylesheet" href="css/style.css?v=48">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" width="0" height="0" aria-hidden="true">
+<symbol id="icon-enter" viewBox="0 0 24 24"><path d="M20 3V5.07692C20 7.07786 20 8.07833 19.8547 8.91545C19.0547 13.5235 15.0934 17.1376 10.0426 17.8674C9.12509 18 7.19318 18 5 18" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 21C6.39316 20.4102 4 18.8403 4 18C4 17.1597 6.39316 15.5898 7 15" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
 <symbol id="icon-phone" viewBox="0 0 24 24"><path d="M8.04253 9.89057L8.32962 9.54607C9.13196 8.58326 9.53312 8.10186 9.67708 7.56536C9.79932 7.10976 9.79165 6.62904 9.65494 6.17757C9.49394 5.64593 9.07762 5.17757 8.24498 4.24085C7.64122 3.56162 7.33933 3.222 6.97835 3.09096C6.67272 2.98002 6.33952 2.97023 6.0279 3.06303C5.65985 3.17264 5.33854 3.49395 4.69593 4.13656L3.87514 4.95736C3.42449 5.408 3.19917 5.63332 3.08405 5.94695C2.96892 6.26057 2.99192 6.54106 3.03791 7.10204C3.64253 14.477 9.52318 20.3577 16.8981 20.9623C17.4591 21.0083 17.7396 21.0313 18.0532 20.9161C18.3669 20.801 18.5922 20.5757 19.0428 20.125L19.8636 19.3043C20.5062 18.6616 20.8275 18.3403 20.9371 17.9723C21.03 17.6607 21.0202 17.3275 20.9092 17.0218C20.7782 16.6608 20.4386 16.359 19.7593 15.7552C18.8226 14.9226 18.3542 14.5062 17.8226 14.3452C17.3711 14.2085 16.8904 14.2009 16.4348 14.3231C15.8983 14.4671 15.4169 14.8682 14.4541 15.6706L14.1096 15.9577C11.2048 14.9894 9.00786 12.7866 8.04253 9.89057Z" stroke-linejoin="round"/></symbol>
@@ -62,7 +63,7 @@
     <form id="kayitForm" class="kart form" novalidate>
       <h2 id="formBaslik">Yeni Kayıt</h2>
       <label><span class="etiket">Arayan dahili</span><input id="dahili" placeholder="Örn. 4444" inputmode="numeric" pattern="[0-9]{4}" title="4 haneli dahili numarası yazın" required><span class="alan-hata" id="dahiliHata" aria-live="polite"></span></label>
-      <label><span class="etiket">Arayan birim/kişi</span><div class="tamamlama"><input id="arayan" placeholder="Örn. Radyoloji Hasta Kabul Bankosu, Ali Aksu" maxlength="100" autocomplete="off" aria-autocomplete="inline" required><div class="ipucu" id="arayanIpucu" aria-hidden="true" hidden><span id="arayanIpucuGizli" class="ipucu-gizli"></span><span id="arayanIpucuSoluk" class="ipucu-metin"></span></div></div><span class="alan-hata" id="arayanHata" aria-live="polite"></span></label>
+      <label><span class="etiket">Arayan birim/kişi</span><div class="tamamlama"><span class="enter-ikon" title="Enter ile tamamla" aria-hidden="true"><svg class="ikon"><use href="#icon-enter"></use></svg></span><input id="arayan" placeholder="Örn. Radyoloji Hasta Kabul Bankosu, Ali Aksu" maxlength="100" autocomplete="off" aria-autocomplete="inline" required><div class="ipucu" id="arayanIpucu" aria-hidden="true" hidden><span id="arayanIpucuGizli" class="ipucu-gizli"></span><span id="arayanIpucuSoluk" class="ipucu-metin"></span></div></div><span class="alan-hata" id="arayanHata" aria-live="polite"></span></label>
       <div class="oneri-alani"><label><span class="etiket">Aranma konusu</span><input id="konu" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="oneriler" placeholder="Örn. Numara Bağlatma Talebi" maxlength="500" required><span class="alan-hata" id="konuHata" aria-live="polite"></span></label><ul id="oneriler" role="listbox" aria-label="Konu önerileri" hidden></ul></div>
       <button id="hazirKonular" type="button" class="metin-link" aria-controls="oneriler"><svg class="ikon" aria-hidden="true"><use href="#icon-plus-circle"></use></svg>Hazır Konular</button>
       <div class="dugmeler"><button id="kaydet"><svg class="ikon" aria-hidden="true"><use href="#icon-check"></use></svg><span>Kaydet</span></button><button id="vazgec" type="button" class="ikincil" hidden><svg class="ikon" aria-hidden="true"><use href="#icon-cancel"></use></svg>Vazgeç</button></div>
@@ -91,12 +92,10 @@
   <div class="rehber-ust"><h2 id="rehberBaslik">Rehber</h2><span id="rehberSayi"></span></div>
   <div class="rehber-bolmeler">
     <div class="rehber-sol">
-      <input id="rehberAra" type="search" autocomplete="off" placeholder="Ad ya da dahili ara" aria-label="Ad ya da dahili ara">
-      <ul id="rehberListe"></ul>
       <form id="rehberForm" novalidate>
-        <input id="rehberAd" maxlength="100" autocomplete="off" placeholder="Yeni birim ya da kişi adı" aria-label="Yeni birim ya da kişi adı">
-        <button id="rehberEkle">Ekle</button>
+        <input id="rehberAra" type="search" maxlength="100" autocomplete="off" placeholder="Ara ya da yeni ad yaz" aria-label="Ad ya da dahili ara, yeni ad ekle">
       </form>
+      <ul id="rehberListe"></ul>
     </div>
     <div class="rehber-sag">
       <p id="rehberBos">Dahililerini görmek için soldan bir ad seçin.</p>
@@ -143,7 +142,7 @@
 <script src="js/config.js?v=3"></script>
 <script src="js/xlsx.js?v=4"></script>
 <script src="js/konular.js?v=3"></script>
-<script src="js/app.js?v=43"></script>
+<script src="js/app.js?v=45"></script>
 <script src="update.js?v=2"></script>
 </body>
 </html>
