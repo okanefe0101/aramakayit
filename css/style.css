@@ -905,7 +905,7 @@ h2 .ikon {
 
 /* Arama kutularını temizleme düğmesi (sprite ikonu); kutu boşken gizlenir */
 input[type="search"]::-webkit-search-cancel-button { display: none; }
-.temizlenebilir { position: relative; display: flex; }
+.temizlenebilir { position: relative; display: flex; width: 100%; }
 .temizlenebilir input { flex: 1; min-width: 0; }
 .temizlenebilir input, .arama #ara { padding-right: 32px; }
 button.temizle { position: absolute; right: 6px; top: 0; bottom: 0; margin: auto 0; width: 22px; height: 22px; min-height: 0; align-items: center; justify-content: center; display: flex; padding: 4px; border: 0; background: none; box-shadow: none; color: var(--soluk); cursor: pointer; }
@@ -917,3 +917,9 @@ input:placeholder-shown + button.temizle { display: none; }
 #rehberCipler button { display: inline-flex; align-items: center; gap: 6px; }
 #rehberCipler .ikon { width: 15px; height: 15px; color: var(--soluk); }
 #rehberCipler button:hover .ikon { color: var(--hata); }
+
+/* Rehber listesi: yalnızca ilk satırın üst, son satırın alt köşeleri yuvarlak */
+#rehberListe li button { border-radius: 0; }
+#rehberListe li:first-child button { border-radius: 7px 7px 0 0; }
+#rehberListe li:last-child button { border-radius: 0 0 7px 7px; }
+#rehberListe li:only-child button { border-radius: 7px; }
