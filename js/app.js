@@ -16,6 +16,7 @@
   let silinecek = null;
   let onayAni = 0;
   let admin = false;
+  let tiklamaYoksay = false;
   let kanal = null;
   let yoklama = null;
   let bekleyen = null;
@@ -128,7 +129,8 @@
     const gorunen = kayitlar.filter((k) =>
       [k.dahili, k.arayan, k.konu].join(' ').toLocaleLowerCase('tr').includes(q));
     if (!gorunen.length) {
-      $('liste').replaceChildren(durumSatiri('bos-durum', 'search', 'Kayıt bulunamadı.', false));
+      const metin = q ? `“${$('ara').value.trim()}” için kayıt bulunamadı.` : 'Kayıt bulunamadı.';
+      $('liste').replaceChildren(durumSatiri('bos-durum', 'search', metin, false));
     } else {
       $('liste').replaceChildren(...gorunen.map((k) => {
         const tr = document.createElement('tr');
@@ -246,6 +248,7 @@
     if (silinecek !== id) {
       silinecek = id;
       onayAni = performance.now();
+      tiklamaYoksay = true;
       ciz();
       setTimeout(() => { if (silinecek === id) { silinecek = null; ciz(); } }, 4000);
       return;
@@ -401,6 +404,7 @@
     if (rehberOnay !== ne) {
       rehberOnay = ne;
       rehberOnayAni = performance.now();
+      tiklamaYoksay = true;
       rehberCiz();
       setTimeout(() => { if (rehberOnay === ne) { rehberOnay = null; rehberCiz(); } }, 4000);
       return false;
@@ -425,7 +429,7 @@
     const ham = $('rehberAra').value.trim();
     const q = sade(ham);
     const eslesen = [...rehber].sort((a, b) => a.localeCompare(b, 'tr'))
-      .filter((ad) => sade(ad).includes(q) || numaralar(ad).some((d) => d.includes(ham)));
+      .filter((ad) => sadeC(ad).includes(q) || numaralar(ad).some((d) => d.includes(ham)));
     const satirlar = eslesen.map((ad) => {
       const li = document.createElement('li');
       const b = document.createElement('button');
@@ -443,7 +447,7 @@
       return li;
     });
     // Birebir aynı ad yoksa ekleme satırı çıkar; yalnızca rakam yazılması dahili aramasıdır
-    if (ham.length >= 2 && !/^[0-9]+$/.test(ham) && !rehber.some((r) => sade(r) === q)) {
+    if (ham.length >= 2 && !/^[0-9]+$/.test(ham) && !rehber.some((r) => sadeC(r) === q)) {
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
@@ -545,11 +549,15 @@
   }
 
   $('rehberAra').addEventListener('input', girdiTemizle);
+  let rehberAramaZamanlayici = null;
   $('rehberAra').addEventListener('input', () => {
     rehberAktif = -1;
     rehberBildir('');
-    rehberCiz();
-    $('rehberListe').scrollTop = 0;
+    clearTimeout(rehberAramaZamanlayici);
+    rehberAramaZamanlayici = setTimeout(() => {
+      rehberCiz();
+      $('rehberListe').scrollTop = 0;
+    }, 60);
   });
   $('rehberAra').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -567,7 +575,7 @@
     if (!ham) return;
     const dugmeler = $('rehberListe').querySelectorAll('button');
     if (rehberAktif >= 0) { dugmeler[rehberAktif]?.click(); return; }
-    const tam = rehber.find((r) => sade(r) === sade(ham)) ?? dahililer.get(ham);
+    const tam = rehber.find((r) => sadeC(r) === sade(ham)) ?? dahililer.get(ham);
     if (tam) { rehberSec(tam); return; }
     const ilk = $('rehberListe').querySelector('button:not(.rehber-yeni)');
     if (ilk) ilk.click();
@@ -608,7 +616,7 @@
     const yeni = $('rehberYeniAd').value.trim();
     if (yeni === eski) { adDuzenlemeyiKapat(); return; }
     if (yeni.length < 2) { rehberBildir('En az 2 karakter yazın.'); return; }
-    if (rehber.some((r) => r !== eski && sade(r) === sade(yeni))) { rehberBildir('Bu ad rehberde zaten var.'); return; }
+    if (rehber.some((r) => r !== eski && sadeC(r) === sade(yeni))) { rehberBildir('Bu ad rehberde zaten var.'); return; }
     $('rehberAdKaydet').disabled = true;
     const { data, error } = await db.from('rehber').update({ ad: yeni }).eq('ad', eski).select('ad');
     $('rehberAdKaydet').disabled = false;
@@ -744,11 +752,20 @@
     }
   }
 
+  // undefined: henüz denenmedi; null: denendi ama alınamadı (bir daha denenmez, logosuz devam edilir)
+  let logoOnbellek;
+  async function logoAl() {
+    if (logoOnbellek === undefined) {
+      logoOnbellek = await fetch('img/acibadem-logo.png?v=1')
+        .then(async (y) => (y.ok ? new Uint8Array(await y.arrayBuffer()) : null)).catch(() => null);
+    }
+    return logoOnbellek;
+  }
+
   async function excelIndir(hepsi) {
     const id = acikKullanici;
     // Logo alınamazsa dosya logosuz üretilir
-    const logo = await fetch('img/acibadem-logo.png?v=1')
-      .then(async (y) => (y.ok ? new Uint8Array(await y.arrayBuffer()) : null)).catch(() => null);
+    const logo = await logoAl();
     if (id !== acikKullanici) return false;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(window.excelOlustur({
@@ -819,6 +836,14 @@
   // Geri çağrı içinde doğrudan sorgu yapılmaz (supabase-js kilitlenebilir)
   db.auth.onAuthStateChange((_olay, session) => setTimeout(() => oturum(session), 0));
 
+  // Onay bekleyen bir silme varken başka bir yere tıklanırsa onay anında iptal olur
+  // (4 saniyelik otomatik iptal de yedek olarak kalır). Onayı başlatan tıklama yoksayılır.
+  document.addEventListener('click', () => {
+    if (tiklamaYoksay) { tiklamaYoksay = false; return; }
+    if (silinecek !== null) { silinecek = null; ciz(); }
+    if (rehberOnay !== null) { rehberOnay = null; rehberCiz(); }
+  });
+
   $('girisForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('girisHata').textContent = '';
@@ -856,12 +881,20 @@
   // ---- Aranma konusu önerileri (liste: js/konular.js) ----
   const sade = (m) => m.toLocaleLowerCase('tr-TR')
     .replace(/[çğıöşü]/g, (h) => 'cgiosu'['çğıöşü'.indexOf(h)]).replace(/\s+/g, ' ').trim();
+  // Sabit metinler (rehber adı, konu metni vb.) için sade() sonucunu saklar; yazarken değişen
+  // arama metinleri (ham, yazilan, q) için kullanılmaz, onlar zaten her seferinde farklıdır.
+  const sadeOnbellek = new Map();
+  function sadeC(m) {
+    let v = sadeOnbellek.get(m);
+    if (v === undefined) { v = sade(m); sadeOnbellek.set(m, v); }
+    return v;
+  }
   let oneriler = [];
   let secili = 0;
 
   // 0: konu yazılanla başlıyor, 1: bir kelimesi başlıyor, 2: içinde geçiyor, 3: tüm kelimeler geçiyor
   function uyum(konu, q) {
-    const k = sade(konu);
+    const k = sadeC(konu);
     if (k.startsWith(q)) return 0;
     if (k.includes(` ${q}`)) return 1;
     if (k.includes(q)) return 2;
@@ -952,11 +985,11 @@
     const sayac = new Map();
     for (const k of kayitlar) {
       if (!k.arayan) continue;
-      const anahtar = sade(k.arayan);
+      const anahtar = sadeC(k.arayan);
       const kayit = sayac.get(anahtar);
       if (kayit) kayit.sayi++; else sayac.set(anahtar, { orijinal: k.arayan, sayi: 1 });
     }
-    const sabit = new Map(rehber.map((ad) => [sade(ad), { orijinal: ad, sayi: sayac.get(sade(ad))?.sayi ?? 0 }]));
+    const sabit = new Map(rehber.map((ad) => [sadeC(ad), { orijinal: ad, sayi: sayac.get(sadeC(ad))?.sayi ?? 0 }]));
     const sirala = (liste) => liste.sort((a, b) => b.sayi - a.sayi).map((k) => k.orijinal);
     return [...sirala([...sabit.values()]),
       ...sirala([...sayac].filter(([anahtar]) => !sabit.has(anahtar)).map(([, k]) => k))];
@@ -980,7 +1013,7 @@
     const dahiliAdi = dahililer.get($('dahili').value);
     if (q.length < 2 && !(dahiliAdi && !q)) { arayanIpucuKapat(); return; }
     const aday = [...(dahiliAdi ? [dahiliAdi] : []), ...arayanAdaylari()].find((a) => {
-      const an = sade(a);
+      const an = sadeC(a);
       return an.length > q.length && an.startsWith(q);
     });
     if (!aday) { arayanIpucuKapat(); return; }
