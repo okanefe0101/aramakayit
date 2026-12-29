@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://bmvphtfofrtfdpsvcdfb.supabase.co wss://bmvphtfofrtfdpsvcdfb.supabase.co; base-uri 'none'">
-<meta name="APP_BUILD" content="68">
+<meta name="APP_BUILD" content="70">
 <title>Arama Kayıt | Acıbadem</title>
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=1">
-<link rel="stylesheet" href="css/style.css?v=50">
+<link rel="stylesheet" href="css/style.css?v=52">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" width="0" height="0" aria-hidden="true">
@@ -70,7 +70,7 @@
       <p id="durum" role="status"></p>
     </form>
     <section class="kart liste-karti">
-      <div class="liste-ust"><h2>Arama Listesi</h2><span id="canli" role="status"></span><span id="sayi"></span><span class="arama"><svg class="ikon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="ara" type="search" placeholder="Dahili, kişi, konu ara" aria-label="Ara"></span><button id="sayiDugme" type="button" class="ikincil" popovertarget="sayilar"><svg class="ikon" aria-hidden="true"><use href="#icon-list"></use></svg>Kayıt Sayıları</button><div id="sayilar" popover><ul id="sayiListe"></ul></div><button id="excel" type="button" class="ikincil"><svg class="ikon" aria-hidden="true"><use href="#icon-export"></use></svg>Excel Dışa Aktar</button><button id="kapat" type="button" hidden>Günü Kapat</button></div>
+      <div class="liste-ust"><h2>Arama Listesi</h2><span id="canli" role="status"></span><span id="sayi"></span><span class="arama"><svg class="ikon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="ara" type="search" placeholder="Dahili, kişi, konu ara" aria-label="Ara"><button type="button" class="temizle" data-hedef="ara" aria-label="Aramayı temizle" title="Temizle"><svg class="ikon" aria-hidden="true"><use href="#icon-cancel"></use></svg></button></span><button id="sayiDugme" type="button" class="ikincil" popovertarget="sayilar"><svg class="ikon" aria-hidden="true"><use href="#icon-list"></use></svg>Kayıt Sayıları</button><div id="sayilar" popover><ul id="sayiListe"></ul></div><button id="excel" type="button" class="ikincil"><svg class="ikon" aria-hidden="true"><use href="#icon-export"></use></svg>Excel Dışa Aktar</button><button id="kapat" type="button" hidden>Günü Kapat</button></div>
       <div class="kaydir">
         <table>
           <colgroup><col class="s1"><col class="s2"><col class="s3"><col><col class="s5"><col class="s6"></colgroup>
@@ -93,17 +93,17 @@
   <div class="rehber-bolmeler">
     <div class="rehber-sol">
       <form id="rehberForm" novalidate>
-        <input id="rehberAra" type="search" maxlength="100" autocomplete="off" placeholder="Ara ya da yeni ad yaz" aria-label="Ad ya da dahili ara, yeni ad ekle">
+        <span class="temizlenebilir"><input id="rehberAra" type="search" maxlength="100" autocomplete="off" placeholder="Ara ya da yeni ad yaz" aria-label="Ad ya da dahili ara, yeni ad ekle"><button type="button" class="temizle" data-hedef="rehberAra" aria-label="Aramayı temizle" title="Temizle"><svg class="ikon" aria-hidden="true"><use href="#icon-cancel"></use></svg></button></span>
       </form>
       <ul id="rehberListe"></ul>
     </div>
     <div class="rehber-sag">
-      <p id="rehberBos">Dahililerini görmek için soldan bir ad seçin.</p>
+      <p id="rehberBos">Dahilileri görmek için soldan birim ya da kişi seçin.</p>
       <div id="rehberDetay" hidden>
         <div id="rehberBaslikSatiri">
           <h3 id="rehberSeciliAd"></h3>
-          <button id="rehberAdDuzenle" type="button" class="sade">Adı düzenle</button>
-          <button id="rehberAdSil" type="button" class="sade">Adı sil</button>
+          <button id="rehberAdDuzenle" type="button" class="sade">Düzenle</button>
+          <button id="rehberAdSil" type="button" class="sade">Sil</button>
         </div>
         <form id="rehberAdForm" novalidate hidden>
           <input id="rehberYeniAd" maxlength="100" autocomplete="off" aria-label="Yeni ad">
@@ -113,7 +113,7 @@
         <p class="rehber-etiket">Dahililer</p>
         <div id="rehberCipler"></div>
         <form id="rehberDahiliForm" novalidate>
-          <input id="rehberYeniDahili" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Yeni dahili yazıp Enter" aria-label="Yeni dahili">
+          <input id="rehberYeniDahili" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Yeni dahili numarası" aria-label="Yeni dahili">
           <button>Ekle</button>
         </form>
       </div>
@@ -142,7 +142,7 @@
 <script src="js/config.js?v=3"></script>
 <script src="js/xlsx.js?v=4"></script>
 <script src="js/konular.js?v=3"></script>
-<script src="js/app.js?v=46"></script>
+<script src="js/app.js?v=48"></script>
 <script src="update.js?v=2"></script>
 </body>
 </html>

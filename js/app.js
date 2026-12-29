@@ -448,7 +448,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'rehber-yeni';
-      b.textContent = `+ “${ham}” adını ekle`;
+      b.textContent = `+ “${ham}” ekle`;
       b.addEventListener('click', rehberAdEkle);
       li.append(b);
       satirlar.unshift(li);
@@ -473,14 +473,15 @@
     $('rehberAdForm').hidden = !rehberDuzenliyor;
     const adOnayi = rehberOnay === 'ad';
     const adet = numaralar(rehberSecili).length;
-    $('rehberAdSil').textContent = adOnayi ? (adet ? `Ad ve ${adet} dahili silinsin mi?` : 'Silinsin mi?') : 'Adı sil';
+    $('rehberAdSil').textContent = adOnayi ? (adet ? `${adet} dahilisiyle birlikte silinsin mi?` : 'Silinsin mi?') : 'Sil';
     $('rehberAdSil').className = adOnayi ? 'tehlike' : 'sade';
     $('rehberCipler').replaceChildren(...numaralar(rehberSecili).map((d) => {
       const onay = rehberOnay === d;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = onay ? 'tehlike' : 'sade';
-      b.textContent = onay ? `${d} silinsin mi?` : `${d} ×`;
+      b.textContent = onay ? `${d} silinsin mi?` : d;
+      if (!onay) b.append(svgIkon('cancel'));
       b.setAttribute('aria-label', onay ? `${d} silmeyi onayla` : `${d} numarasını sil`);
       b.addEventListener('click', () => dahiliSil(d));
       return b;
@@ -492,7 +493,7 @@
     const { data, error } = await db.from('rehber_dahili').delete().eq('dahili', d).select('dahili');
     await rehberYukle();
     if (error || !data.length) rehberBildir('Silinemedi. Listeyi kontrol edip tekrar deneyin.');
-    else rehberBildir(`Silindi: ${d}`, 'tamam');
+    else rehberBildir(`Silindi: ${d}`);
     $('rehberYeniDahili').focus();
   }
 
@@ -631,7 +632,7 @@
     const { data, error } = await db.from('rehber').delete().eq('ad', ad).select('ad');
     await rehberYukle();
     if (error || !data.length) rehberBildir('Silinemedi. Listeyi kontrol edip tekrar deneyin.');
-    else rehberBildir(`Silindi: ${ad}`, 'tamam');
+    else rehberBildir(`Silindi: ${ad}`);
   });
 
   // ---- Sayaç ve hatırlatma (bilgisayarın saatiyle) ----
@@ -1076,6 +1077,15 @@
   });
   $('vazgec').addEventListener('click', formuSifirla);
   $('ara').addEventListener('input', ciz);
+  // Temizleme düğmeleri: kutuyu boşaltır, listeyi 'input' olayıyla yeniler
+  for (const b of document.querySelectorAll('button.temizle')) {
+    b.addEventListener('click', () => {
+      const girdi = $(b.dataset.hedef);
+      girdi.value = '';
+      girdi.dispatchEvent(new Event('input'));
+      girdi.focus();
+    });
+  }
   // Liste düğmenin altında, sağ kenarları hizalı açılır
   $('sayilar').addEventListener('beforetoggle', (e) => {
     if (e.newState !== 'open') return;
