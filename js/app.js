@@ -667,7 +667,7 @@
     if ($('sayac').hidden) return;
     const sn = Math.ceil((hedef - simdi) / 1000);
     const iki = (n) => String(n).padStart(2, '0');
-    $('sayac').textContent = `Rapor gönderimine kalan süre: ${iki(Math.floor(sn / 3600))}:${iki(Math.floor(sn / 60) % 60)}:${iki(sn % 60)}`;
+    $('sayacMetin').textContent = `Rapor gönderimine kalan süre: ${iki(Math.floor(sn / 3600))}:${iki(Math.floor(sn / 60) % 60)}:${iki(sn % 60)}`;
   }
 
   function hatirlat(hedef, gunSonu) {

@@ -4,16 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://bmvphtfofrtfdpsvcdfb.supabase.co wss://bmvphtfofrtfdpsvcdfb.supabase.co; base-uri 'none'">
-<meta name="APP_BUILD" content="74">
+<meta name="APP_BUILD" content="75">
 <title>Arama Kayıt | Acıbadem</title>
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=1">
-<link rel="stylesheet" href="css/style.css?v=56">
+<link rel="stylesheet" href="css/style.css?v=57">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" width="0" height="0" aria-hidden="true">
 <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13.229C10.1416 13.4609 10.3097 13.6804 10.5042 13.8828C11.7117 15.1395 13.5522 15.336 14.9576 14.4722C15.218 14.3121 15.4634 14.1157 15.6872 13.8828L18.9266 10.5114C20.3578 9.02184 20.3578 6.60676 18.9266 5.11718C17.4953 3.6276 15.1748 3.62761 13.7435 5.11718L13.03 5.85978" stroke-linecap="round"/><path d="M10.9703 18.14L10.2565 18.8828C8.82526 20.3724 6.50471 20.3724 5.07345 18.8828C3.64218 17.3932 3.64218 14.9782 5.07345 13.4886L8.31287 10.1172C9.74413 8.62761 12.0647 8.6276 13.4959 10.1172C13.6904 10.3195 13.8584 10.539 14 10.7708" stroke-linecap="round"/></symbol>
 <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
-<symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="icon-chart" viewBox="0 0 24 24"><path d="M15 6V21H9V6C9 5.06812 9 4.60218 9.15224 4.23463C9.35523 3.74458 9.74458 3.35523 10.2346 3.15224C10.6022 3 11.0681 3 12 3C12.9319 3 13.3978 3 13.7654 3.15224C14.2554 3.35523 14.6448 3.74458 14.8478 4.23463C15 4.60218 15 5.06812 15 6Z" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 8H17C18.8856 8 19.8284 8 20.4142 8.58579C21 9.17157 21 10.1144 21 12V17C21 18.8856 21 19.8284 20.4142 20.4142C19.8284 21 18.8856 21 17 21H15V8Z" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 13H9V21H7C5.11438 21 4.17157 21 3.58579 20.4142C3 19.8284 3 18.8856 3 17C3 15.1144 3 14.1716 3.58579 13.5858C4.17157 13 5.11438 13 7 13Z" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="icon-address-book" viewBox="0 0 24 24"><path d="M13.5 22H12.5C8.72876 22 6.84315 22 5.67157 20.8284C4.5 19.6569 4.5 17.7712 4.5 14V10C4.5 6.22876 4.5 4.34315 5.67157 3.17157C6.84315 2 8.72876 2 12.5 2H13.5C17.2712 2 19.1569 2 20.3284 3.17157C21.5 4.34315 21.5 6.22876 21.5 10V14C21.5 17.7712 21.5 19.6569 20.3284 20.8284C19.1569 22 17.2712 22 13.5 22Z" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 17C16.8565 15.401 15.3644 14.1351 13.4975 14.0284L13 14C12.8223 14.0042 12.6567 14.0097 12.5004 14.0163C10.65 14.094 9.14209 15.4167 9 17M15 9C15 10.1046 14.1046 11 13 11C11.8954 11 11 10.1046 11 9C11 7.89543 11.8954 7 13 7C14.1046 7 15 7.89543 15 9Z" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 6H2.5M4.5 12H2.5M4.5 18H2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8V12L14 14" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="icon-phone" viewBox="0 0 24 24"><path d="M8.04253 9.89057L8.32962 9.54607C9.13196 8.58326 9.53312 8.10186 9.67708 7.56536C9.79932 7.10976 9.79165 6.62904 9.65494 6.17757C9.49394 5.64593 9.07762 5.17757 8.24498 4.24085C7.64122 3.56162 7.33933 3.222 6.97835 3.09096C6.67272 2.98002 6.33952 2.97023 6.0279 3.06303C5.65985 3.17264 5.33854 3.49395 4.69593 4.13656L3.87514 4.95736C3.42449 5.408 3.19917 5.63332 3.08405 5.94695C2.96892 6.26057 2.99192 6.54106 3.03791 7.10204C3.64253 14.477 9.52318 20.3577 16.8981 20.9623C17.4591 21.0083 17.7396 21.0313 18.0532 20.9161C18.3669 20.801 18.5922 20.5757 19.0428 20.125L19.8636 19.3043C20.5062 18.6616 20.8275 18.3403 20.9371 17.9723C21.03 17.6607 21.0202 17.3275 20.9092 17.0218C20.7782 16.6608 20.4386 16.359 19.7593 15.7552C18.8226 14.9226 18.3542 14.5062 17.8226 14.3452C17.3711 14.2085 16.8904 14.2009 16.4348 14.3231C15.8983 14.4671 15.4169 14.8682 14.4541 15.6706L14.1096 15.9577C11.2048 14.9894 9.00786 12.7866 8.04253 9.89057Z" stroke-linejoin="round"/></symbol>
 <symbol id="icon-user" viewBox="0 0 24 24"><path d="M20 21.0001C19.713 17.269 16.7289 14.3151 12.995 14.0662L12 13.9999C11.6446 14.0096 11.3134 14.0225 11.0008 14.0378C7.3 14.2192 4.28417 17.3057 4 21.0001" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="6.99988" r="4" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M16.4249 4.60509L17.4149 3.6151C18.2351 2.79497 19.5648 2.79497 20.3849 3.6151C21.205 4.43524 21.205 5.76493 20.3849 6.58507L19.3949 7.57506M16.4249 4.60509L9.76558 11.2644C9.25807 11.772 8.89804 12.4078 8.72397 13.1041L8 16L10.8959 15.276C11.5922 15.102 12.228 14.7419 12.7356 14.2344L19.3949 7.57506M16.4249 4.60509L19.3949 7.57506" stroke-linejoin="round"/><path d="M18.9999 13.5C18.9999 16.7875 18.9999 18.4312 18.092 19.5376C17.9258 19.7401 17.7401 19.9258 17.5375 20.092C16.4312 21 14.7874 21 11.4999 21H11C7.22876 21 5.34316 21 4.17159 19.8284C3.00003 18.6569 3 16.7712 3 13V12.5C3 9.21252 3 7.56879 3.90794 6.46244C4.07417 6.2599 4.2599 6.07417 4.46244 5.90794C5.56879 5 7.21252 5 10.5 5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
@@ -54,9 +56,9 @@
   <header class="ust">
     <img class="ust-logo" src="img/acibadem-logo.webp?v=1" alt="Acıbadem" width="960" height="116">
     <div class="baslik"><h1>Arama Kayıt <span>Yönetim Paneli</span></h1></div>
-    <span id="sayac" role="timer" hidden></span>
+    <span id="sayac" role="timer" hidden><svg class="ikon" aria-hidden="true"><use href="#icon-clock"></use></svg><span id="sayacMetin"></span></span>
     <span id="kullaniciAd"></span>
-    <button id="rehberDugme" type="button" class="ikincil" hidden><svg class="ikon" aria-hidden="true"><use href="#icon-user"></use></svg>Rehber</button>
+    <button id="rehberDugme" type="button" class="ikincil" hidden><svg class="ikon" aria-hidden="true"><use href="#icon-address-book"></use></svg>Rehber</button>
     <button id="cikis" type="button" class="ikincil"><svg class="ikon" aria-hidden="true"><use href="#icon-logout"></use></svg>Çıkış yap</button>
   </header>
   <div class="duzen">
@@ -70,7 +72,7 @@
       <p id="durum" role="status"></p>
     </form>
     <section class="kart liste-karti">
-      <div class="liste-ust"><h2>Arama Listesi</h2><span id="canli" role="status"></span><span id="sayi"></span><span class="arama"><svg class="ikon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="ara" type="search" placeholder="Dahili, kişi, konu ara" aria-label="Ara"><button type="button" class="temizle" data-hedef="ara" aria-label="Aramayı temizle" title="Temizle"><svg class="ikon" aria-hidden="true"><use href="#icon-cancel"></use></svg></button></span><button id="sayiDugme" type="button" class="ikincil" popovertarget="sayilar"><svg class="ikon" aria-hidden="true"><use href="#icon-list"></use></svg>Kayıt Sayıları</button><div id="sayilar" popover><ul id="sayiListe"></ul></div><button id="excel" type="button" class="ikincil"><svg class="ikon" aria-hidden="true"><use href="#icon-export"></use></svg>Excel Dışa Aktar</button><button id="kapat" type="button" hidden>Günü Kapat</button></div>
+      <div class="liste-ust"><h2>Arama Listesi</h2><span id="canli" role="status"></span><span id="sayi"></span><span class="arama"><svg class="ikon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="ara" type="search" placeholder="Dahili, kişi, konu ara" aria-label="Ara"><button type="button" class="temizle" data-hedef="ara" aria-label="Aramayı temizle" title="Temizle"><svg class="ikon" aria-hidden="true"><use href="#icon-cancel"></use></svg></button></span><button id="sayiDugme" type="button" class="ikincil" popovertarget="sayilar"><svg class="ikon" aria-hidden="true"><use href="#icon-chart"></use></svg>Kayıt Sayıları</button><div id="sayilar" popover><ul id="sayiListe"></ul></div><button id="excel" type="button" class="ikincil"><svg class="ikon" aria-hidden="true"><use href="#icon-export"></use></svg>Excel Dışa Aktar</button><button id="kapat" type="button" hidden>Günü Kapat</button></div>
       <div class="kaydir">
         <table>
           <colgroup><col class="s1"><col class="s2"><col class="s3"><col><col class="s5"><col class="s6"></colgroup>
@@ -142,7 +144,7 @@
 <script src="js/config.js?v=3"></script>
 <script src="js/xlsx.js?v=4"></script>
 <script src="js/konular.js?v=3"></script>
-<script src="js/app.js?v=49"></script>
+<script src="js/app.js?v=50"></script>
 <script src="update.js?v=2"></script>
 </body>
 </html>
