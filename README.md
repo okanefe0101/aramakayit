@@ -8,6 +8,8 @@ Supabase + HTML/CSS/vanilla JS (ek kütüphane yok, `supabase-js` bağlantısı 
 - Alanlar: Aranma Saati, Arayan Dahili, Arayan Birim/Kişi, Aranma Konusu.
 - Düzenleme/silme: kaydı giren kişi ve admin.
 - Hesapları yalnızca admin açar.
+- Rehber (admin): birim/kişi adları ve bunlara bağlı dahililer; dahili yazılınca ad önerilir.
+- Excel dışa aktarma herkese; Günü Kapat yalnızca admine açık.
 - Yeni kayıtlar listeye mümkünse anında düşer.
 
 ## Tarayıcı depolaması
@@ -20,7 +22,7 @@ Supabase + HTML/CSS/vanilla JS (ek kütüphane yok, `supabase-js` bağlantısı 
 - [x] 2. Tablolar ve yetkiler (RLS)
 - [x] 3. Giriş ekranı ve kayıt listesi
 - [x] 4. Listeye anında düşme (Realtime), düzenleme/silme
-- [ ] 5. Yayınlama ve sürüm kontrolü (`update.js`, `version.json`)
+- [x] 5. Yayınlama ve sürüm kontrolü (`update.js`, `version.json`)
 
 ## Sürüm kuralı (her yayında)
 Tarayıcı eski dosyayı önbellekten kullanabilir; bu yüzden:
@@ -30,8 +32,6 @@ Tarayıcı eski dosyayı önbellekten kullanabilir; bu yüzden:
 3. Aynı build ile iki kez yayın yapılmaz, build düşürülmez. Geri alma da yeni build ile yayınlanır.
 4. Açık sayfa `version.json`'u düzenli kontrol eder, yeni build varsa "Yeni sürüm hazır" penceresi gösterir.
 5. Yayından sonra `version.json` açılıp build doğrulanır.
-
-Not: `update.js` ve `version.json` sıfırdan yazılacak.
 
 ## Kararlar
 - Barındırma: GitHub Pages.
