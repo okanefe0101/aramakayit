@@ -379,289 +379,145 @@
     return true;
   }
 
-  // ---- Rehber penceresi (yalnızca admin; yetkiyi sunucuda RLS denetler) ----
+  // ---- Rehber penceresi: solda adlar, sağda seçili adın dahilileri (yalnızca admin; yetkiyi sunucuda RLS denetler) ----
   function rehberBildir(metin, tur = 'hata') {
     $('rehberDurum').textContent = metin;
     $('rehberDurum').dataset.tur = metin ? tur : '';
   }
 
-  // Düzenlenen ad ve henüz kaydedilmemiş hali; liste yeniden çizilse de korunur
-  let rehberDuzenlenen = null;
-  let rehberTaslak = '';
-  let rehberSilinecek = null;
+  let rehberSecili = null;
+  let rehberDuzenliyor = false;
+  // Silme onayı bekleyen: 'ad' ya da dahili numarası
+  let rehberOnay = null;
   let rehberOnayAni = 0;
-  let rehberDahiliTaslak = '';
-  // Numaraları açık olan ad (yalnızca 2 ve üzeri numarada)
-  let rehberAcik = null;
-  let yeniDahiliTaslak = '';
-  let dahiliSilinecek = null;
-  let dahiliOnayAni = 0;
 
   const numaralar = (ad) => [...dahililer].filter(([, a]) => a === ad).map(([d]) => d).sort();
 
-  // Girilen numaralar geçerli ve boşta mı; sorun varsa mesaj döner
-  function dahiliSorunu(liste, ad) {
-    const bozuk = liste.find((d) => !/^[0-9]{4}$/.test(d));
-    if (bozuk !== undefined) return `Dahili 4 haneli olmalı: ${bozuk}`;
-    const dolu = liste.find((d) => dahililer.has(d) && dahililer.get(d) !== ad);
-    return dolu ? `${dolu} zaten tanımlı: ${dahililer.get(dolu)}` : '';
-  }
-
-  const dahiliHataMetni = (error) => error?.code === '23505'
-    ? 'Bu dahili zaten tanımlı.' : 'Dahili kaydedilemedi. Bağlantıyı kontrol edip tekrar deneyin.';
-
-  async function dahiliEkle(ad, girdi) {
-    const d = girdi.value.trim();
-    if (!d) return;
-    const sorun = numaralar(ad).includes(d) ? 'Bu dahili zaten ekli.' : dahiliSorunu([d], ad);
-    if (sorun) { rehberBildir(sorun); return; }
-    const { error } = await db.from('rehber_dahili').insert({ dahili: d, ad });
-    if (error) { rehberBildir(dahiliHataMetni(error)); return; }
-    yeniDahiliTaslak = '';
-    await rehberYukle();
-    rehberBildir(`Eklendi: ${d}`, 'tamam');
-    $('rehberYeniDahili')?.focus();
-  }
-
-  async function dahiliSil(d) {
-    if (dahiliSilinecek !== d) {
-      dahiliSilinecek = d;
-      dahiliOnayAni = performance.now();
+  // İlk basış onay ister; çift tıklama yanlışlıkla silmesin
+  function onaylandi(ne) {
+    if (rehberOnay !== ne) {
+      rehberOnay = ne;
+      rehberOnayAni = performance.now();
       rehberCiz();
-      setTimeout(() => { if (dahiliSilinecek === d) { dahiliSilinecek = null; rehberCiz(); } }, 4000);
-      return;
+      setTimeout(() => { if (rehberOnay === ne) { rehberOnay = null; rehberCiz(); } }, 4000);
+      return false;
     }
-    if (performance.now() - dahiliOnayAni <= 400) return;
-    dahiliSilinecek = null;
-    const { data, error } = await db.from('rehber_dahili').delete().eq('dahili', d).select('dahili');
-    await rehberYukle();
-    if (error || !data.length) rehberBildir('Silinemedi. Listeyi kontrol edip tekrar deneyin.');
-    else rehberBildir(`Silindi: ${d}`, 'tamam');
+    if (performance.now() - rehberOnayAni <= 400) return false;
+    rehberOnay = null;
+    return true;
   }
 
-  function rehberPanel(ad) {
-    const panel = document.createElement('div');
-    panel.className = 'rehber-panel';
-    for (const d of numaralar(ad)) {
-      const onay = dahiliSilinecek === d;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = onay ? 'tehlike dahili-cip' : 'sade dahili-cip';
-      b.textContent = onay ? `${d} silinsin mi?` : `${d} ×`;
-      b.setAttribute('aria-label', onay ? `${d} silmeyi onayla` : `${d} numarasını sil`);
-      b.addEventListener('click', () => dahiliSil(d));
-      panel.append(b);
-    }
-    const girdi = document.createElement('input');
-    girdi.id = 'rehberYeniDahili';
-    girdi.inputMode = 'numeric';
-    girdi.maxLength = 4;
-    girdi.autocomplete = 'off';
-    girdi.placeholder = 'Yeni dahili';
-    girdi.setAttribute('aria-label', 'Yeni dahili');
-    girdi.value = yeniDahiliTaslak;
-    girdi.addEventListener('input', () => {
-      girdi.value = girdi.value.replace(/[^0-9]/g, '');
-      yeniDahiliTaslak = girdi.value;
-      rehberBildir('');
-    });
-    girdi.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) dahiliEkle(ad, girdi); }
-    });
-    const ekle = document.createElement('button');
-    ekle.type = 'button';
-    ekle.textContent = 'Ekle';
-    ekle.addEventListener('click', () => dahiliEkle(ad, girdi));
-    panel.append(girdi, ekle);
-    return panel;
-  }
-
-  function rehberDuzenle(ad) {
-    rehberDuzenlenen = ad;
-    rehberSilinecek = null;
-    rehberTaslak = ad ?? '';
-    rehberDahiliTaslak = ad ? numaralar(ad).join(', ') : '';
-    rehberAcik = null;
+  function rehberSec(ad) {
+    rehberSecili = ad;
+    rehberDuzenliyor = false;
+    rehberOnay = null;
+    $('rehberYeniDahili').value = '';
     rehberBildir('');
     rehberCiz();
-    $('rehberDuzenGirdi')?.focus();
-  }
-
-  function rehberDuzenSatiri() {
-    const li = document.createElement('li');
-    const girdi = document.createElement('input');
-    girdi.id = 'rehberDuzenGirdi';
-    girdi.maxLength = 100;
-    girdi.autocomplete = 'off';
-    girdi.setAttribute('aria-label', 'Yeni ad');
-    girdi.value = rehberTaslak;
-    const kaydet = dugme('check', 'Güncelle', 'ikon-dugme onay-dugme', () => rehberGuncelle(kaydet));
-    girdi.addEventListener('input', girdiTemizle);
-    girdi.addEventListener('input', () => { rehberTaslak = girdi.value; rehberBildir(''); });
-    girdi.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); if (!kaydet.disabled) rehberGuncelle(kaydet); }
-      if (e.key === 'Escape') { e.preventDefault(); rehberDuzenle(null); } // pencere açık kalır
-    });
-    const dahiliGirdi = document.createElement('input');
-    dahiliGirdi.id = 'rehberDuzenDahili';
-    dahiliGirdi.autocomplete = 'off';
-    dahiliGirdi.placeholder = 'Dahililer (virgülle)';
-    dahiliGirdi.setAttribute('aria-label', 'Dahililer, virgülle ayırın');
-    dahiliGirdi.value = rehberDahiliTaslak;
-    dahiliGirdi.addEventListener('input', () => { rehberDahiliTaslak = dahiliGirdi.value; rehberBildir(''); });
-    dahiliGirdi.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); if (!kaydet.disabled) rehberGuncelle(kaydet); }
-      if (e.key === 'Escape') { e.preventDefault(); rehberDuzenle(null); }
-    });
-    // Düzenle ve Sil görünmez kalıp ölçü verir; yeni düğmeler tam üstlerine oturur
-    const yerine = (ikon, metin, ustDugme) => {
-      const kutu = document.createElement('div');
-      kutu.className = 'islem-grup';
-      const olcu = dugme(ikon, metin, 'sade ikon-dugme', () => {});
-      olcu.style.visibility = 'hidden';
-      kutu.append(olcu, ustDugme);
-      return kutu;
-    };
-    const grup = document.createElement('div');
-    grup.className = 'rehber-duzen';
-    grup.append(
-      yerine('edit', 'Düzenle', kaydet),
-      yerine('delete', 'Sil', dugme('cancel', 'Vazgeç', 'sade ikon-dugme onay-dugme', () => rehberDuzenle(null))));
-    li.append(girdi, dahiliGirdi, grup);
-    return li;
-  }
-
-  async function rehberGuncelle(b) {
-    const eski = rehberDuzenlenen;
-    const yeni = rehberTaslak.trim();
-    const girilen = [...new Set(rehberDahiliTaslak.split(/[\s,;]+/).filter(Boolean))];
-    const onceki = numaralar(eski);
-    const eklenecek = girilen.filter((d) => !onceki.includes(d));
-    const silinecekler = onceki.filter((d) => !girilen.includes(d));
-    if (yeni === eski && !eklenecek.length && !silinecekler.length) { rehberDuzenle(null); return; }
-    if (yeni.length < 2) { rehberBildir('En az 2 karakter yazın.'); return; }
-    if (rehber.some((r) => r !== eski && sade(r) === sade(yeni))) { rehberBildir('Bu ad rehberde zaten var.'); return; }
-    const sorun = dahiliSorunu(eklenecek, eski);
-    if (sorun) { rehberBildir(sorun); return; }
-    b.disabled = true;
-    if (yeni !== eski) {
-      const { data, error } = await db.from('rehber').update({ ad: yeni }).eq('ad', eski).select('ad');
-      if (error || !data.length) {
-        b.disabled = false;
-        rehberBildir(error?.code === '23505' ? 'Bu ad rehberde zaten var.' : 'Güncellenemedi. Bağlantıyı kontrol edip tekrar deneyin.');
-        return;
-      }
-      // Numaralar veritabanında yeni ada kendiliğinden taşınır
-      rehber = rehber.map((r) => (r === eski ? yeni : r));
-      for (const [d, a] of dahililer) if (a === eski) dahililer.set(d, yeni);
-      rehberDuzenlenen = yeni;
-    }
-    // Önce ekle, sonra sil: ekleme olmazsa eski numaralar kaybolmasın
-    let hata = null;
-    if (eklenecek.length) ({ error: hata } = await db.from('rehber_dahili').insert(eklenecek.map((d) => ({ dahili: d, ad: yeni }))));
-    if (!hata && silinecekler.length) ({ error: hata } = await db.from('rehber_dahili').delete().in('dahili', silinecekler));
-    await rehberYukle();
-    if (hata) {
-      b.disabled = false;
-      rehberCiz();
-      rehberBildir(dahiliHataMetni(hata));
-      return;
-    }
-    rehberDuzenle(null);
-    rehberBildir(`Güncellendi: ${yeni}`, 'tamam');
+    if (ad !== null) $('rehberYeniDahili').focus();
   }
 
   function rehberCiz() {
-    const odak = document.activeElement?.id;
-    if (rehberAcik !== null && numaralar(rehberAcik).length < 2) rehberAcik = null;
-    const q = sade($('rehberAd').value);
+    if (!rehber.includes(rehberSecili)) { rehberSecili = null; rehberDuzenliyor = false; }
+    const ham = $('rehberAra').value.trim();
+    const q = sade(ham);
     const satirlar = [...rehber].sort((a, b) => a.localeCompare(b, 'tr'))
-      .filter((ad) => ad === rehberDuzenlenen || sade(ad).includes(q))
+      .filter((ad) => sade(ad).includes(q) || numaralar(ad).some((d) => d.includes(ham)))
       .map((ad) => {
-        if (ad === rehberDuzenlenen) return rehberDuzenSatiri();
         const li = document.createElement('li');
-        const nolar = numaralar(ad);
-        const coklu = nolar.length > 1;
-        const span = document.createElement(coklu ? 'button' : 'span');
-        span.textContent = nolar.length === 1 ? `${ad} · ${nolar[0]}` : ad;
-        if (coklu) {
-          span.type = 'button';
-          span.className = 'rehber-ac';
-          span.setAttribute('aria-expanded', rehberAcik === ad);
-          const adet = document.createElement('b');
-          adet.append(svgIkon('link'), String(nolar.length));
-          span.append(adet);
-          li.addEventListener('click', (e) => {
-            if (e.target.closest('.islem-grup, .rehber-panel')) return;
-            rehberAcik = rehberAcik === ad ? null : ad;
-            yeniDahiliTaslak = '';
-            dahiliSilinecek = null;
-            rehberBildir('');
-            rehberCiz();
-            $('rehberListe').querySelector('[aria-expanded="true"]')?.focus();
-          });
-        }
-        const grup = document.createElement('div');
-        grup.className = 'islem-grup';
-        grup.append(
-          dugme('edit', 'Düzenle', 'sade ikon-dugme', () => rehberDuzenle(ad)),
-          dugme('delete', 'Sil', 'sade ikon-dugme', () => rehberSil(ad)));
-        // Arama listesindeki gibi: onay düğmesi ikisinin üstünü kaplar; çift tıklama yanlışlıkla silmesin
-        if (rehberSilinecek === ad) {
-          li.className = 'onay';
-          grup.append(dugme('alert', 'Silmeyi onayla', 'tehlike ikon-dugme onay-dugme',
-            () => { if (performance.now() - rehberOnayAni > 400) rehberSil(ad); }));
-        }
-        li.append(span, grup);
-        if (coklu && rehberAcik === ad) li.append(rehberPanel(ad));
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-pressed', ad === rehberSecili);
+        const isim = document.createElement('span');
+        isim.textContent = ad;
+        const adet = document.createElement('span');
+        adet.textContent = numaralar(ad).length || '—';
+        b.append(isim, adet);
+        b.addEventListener('click', () => rehberSec(ad));
+        li.append(b);
         return li;
       });
     if (!satirlar.length) {
       const li = document.createElement('li');
-      li.textContent = rehber.length ? 'Eşleşen ad yok.' : 'Rehber boş.';
+      li.textContent = rehber.length ? 'Eşleşen kayıt yok.' : 'Rehber boş.';
       satirlar.push(li);
     }
+    const kaydirma = $('rehberListe').scrollTop;
     $('rehberListe').replaceChildren(...satirlar);
+    $('rehberListe').scrollTop = kaydirma;
     $('rehberSayi').textContent = `${rehber.length} birim/kişi`;
-    if (['rehberDuzenGirdi', 'rehberDuzenDahili', 'rehberYeniDahili'].includes(odak)) $(odak)?.focus();
+
+    const secili = rehberSecili !== null;
+    $('rehberBos').hidden = secili;
+    $('rehberDetay').hidden = !secili;
+    if (!secili) return;
+    $('rehberSeciliAd').textContent = rehberSecili;
+    $('rehberBaslikSatiri').hidden = rehberDuzenliyor;
+    $('rehberAdForm').hidden = !rehberDuzenliyor;
+    const adOnayi = rehberOnay === 'ad';
+    const adet = numaralar(rehberSecili).length;
+    $('rehberAdSil').textContent = adOnayi ? (adet ? `Ad ve ${adet} dahili silinsin mi?` : 'Silinsin mi?') : 'Adı sil';
+    $('rehberAdSil').className = adOnayi ? 'tehlike' : 'sade';
+    $('rehberCipler').replaceChildren(...numaralar(rehberSecili).map((d) => {
+      const onay = rehberOnay === d;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = onay ? 'tehlike' : 'sade';
+      b.textContent = onay ? `${d} silinsin mi?` : `${d} ×`;
+      b.setAttribute('aria-label', onay ? `${d} silmeyi onayla` : `${d} numarasını sil`);
+      b.addEventListener('click', () => dahiliSil(d));
+      return b;
+    }));
   }
 
-  async function rehberSil(ad) {
-    if (rehberSilinecek !== ad) {
-      rehberSilinecek = ad;
-      rehberOnayAni = performance.now();
-      rehberCiz();
-      setTimeout(() => { if (rehberSilinecek === ad) { rehberSilinecek = null; rehberCiz(); } }, 4000);
-      return;
-    }
-    rehberSilinecek = null;
-    rehberCiz();
-    const { data, error } = await db.from('rehber').delete().eq('ad', ad).select('ad');
+  async function dahiliSil(d) {
+    if (!onaylandi(d)) return;
+    const { data, error } = await db.from('rehber_dahili').delete().eq('dahili', d).select('dahili');
     await rehberYukle();
     if (error || !data.length) rehberBildir('Silinemedi. Listeyi kontrol edip tekrar deneyin.');
-    else rehberBildir(`Silindi: ${ad}`);
+    else rehberBildir(`Silindi: ${d}`, 'tamam');
+    $('rehberYeniDahili').focus();
+  }
+
+  async function dahiliEkle() {
+    const ad = rehberSecili;
+    const d = $('rehberYeniDahili').value;
+    if (ad === null || !d) return;
+    if (!/^[0-9]{4}$/.test(d)) { rehberBildir('Dahili 4 haneli olmalı.'); return; }
+    if (dahililer.has(d)) {
+      rehberBildir(dahililer.get(d) === ad ? 'Bu dahili zaten ekli.' : `${d} zaten tanımlı: ${dahililer.get(d)}`);
+      return;
+    }
+    const { error } = await db.from('rehber_dahili').insert({ dahili: d, ad });
+    if (error) {
+      rehberBildir(error.code === '23505' ? 'Bu dahili zaten tanımlı.' : 'Eklenemedi. Bağlantıyı kontrol edip tekrar deneyin.');
+      return;
+    }
+    // İstek sürerken yazılan sonraki numara silinmesin
+    if ($('rehberYeniDahili').value === d) $('rehberYeniDahili').value = '';
+    await rehberYukle();
+    rehberBildir(`Eklendi: ${d}`, 'tamam');
   }
 
   $('rehberDugme').addEventListener('click', async () => {
     $('rehberForm').reset();
-    rehberDuzenlenen = null;
-    rehberSilinecek = null;
-    rehberAcik = null;
-    dahiliSilinecek = null;
-    rehberBildir('');
-    rehberCiz();
+    $('rehberAra').value = '';
+    rehberSec(null);
     $('rehberPencere').showModal();
     if (!(await rehberYukle())) rehberBildir('Rehber alınamadı. Bağlantıyı kontrol edin.');
   });
   $('rehberKapat').addEventListener('click', () => $('rehberPencere').close());
-  // Yazarken liste süzülür (aynı ad var mı görülsün)
+  $('rehberAra').addEventListener('input', () => { rehberBildir(''); rehberCiz(); });
+
+  // Yeni ad
   $('rehberAd').addEventListener('input', girdiTemizle);
-  $('rehberAd').addEventListener('input', () => { rehberBildir(''); rehberCiz(); });
+  $('rehberAd').addEventListener('input', () => rehberBildir(''));
   $('rehberForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const ad = $('rehberAd').value.trim();
     if (ad.length < 2) { rehberBildir('En az 2 karakter yazın.'); return; }
-    if (rehber.some((r) => sade(r) === sade(ad))) { rehberBildir('Bu ad rehberde zaten var.'); return; }
+    const ayni = rehber.find((r) => sade(r) === sade(ad));
+    if (ayni) { rehberSec(ayni); rehberBildir('Bu ad rehberde zaten var.'); return; }
     $('rehberEkle').disabled = true;
     const { error } = await db.from('rehber').insert({ ad });
     $('rehberEkle').disabled = false;
@@ -670,9 +526,70 @@
       return;
     }
     $('rehberForm').reset();
+    $('rehberAra').value = '';
     await rehberYukle();
+    rehberSec(ad);
     rehberBildir(`Eklendi: ${ad}`, 'tamam');
-    $('rehberAd').focus();
+  });
+
+  // Seçili adın dahilileri
+  $('rehberYeniDahili').addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 4);
+    rehberBildir('');
+  });
+  $('rehberDahiliForm').addEventListener('submit', (e) => { e.preventDefault(); dahiliEkle(); });
+
+  // Adı düzenle / sil
+  function adDuzenlemeyiKapat() {
+    rehberDuzenliyor = false;
+    rehberBildir('');
+    rehberCiz();
+    $('rehberAdDuzenle').focus();
+  }
+  $('rehberAdDuzenle').addEventListener('click', () => {
+    rehberDuzenliyor = true;
+    rehberOnay = null;
+    $('rehberYeniAd').value = rehberSecili;
+    rehberBildir('');
+    rehberCiz();
+    $('rehberYeniAd').focus();
+  });
+  $('rehberAdVazgec').addEventListener('click', adDuzenlemeyiKapat);
+  $('rehberYeniAd').addEventListener('input', girdiTemizle);
+  $('rehberYeniAd').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); adDuzenlemeyiKapat(); } // pencere açık kalır
+  });
+  $('rehberAdForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const eski = rehberSecili;
+    const yeni = $('rehberYeniAd').value.trim();
+    if (yeni === eski) { adDuzenlemeyiKapat(); return; }
+    if (yeni.length < 2) { rehberBildir('En az 2 karakter yazın.'); return; }
+    if (rehber.some((r) => r !== eski && sade(r) === sade(yeni))) { rehberBildir('Bu ad rehberde zaten var.'); return; }
+    $('rehberAdKaydet').disabled = true;
+    const { data, error } = await db.from('rehber').update({ ad: yeni }).eq('ad', eski).select('ad');
+    $('rehberAdKaydet').disabled = false;
+    if (error || !data.length) {
+      rehberBildir(error?.code === '23505' ? 'Bu ad rehberde zaten var.' : 'Güncellenemedi. Bağlantıyı kontrol edip tekrar deneyin.');
+      return;
+    }
+    // Numaralar veritabanında yeni ada kendiliğinden taşınır
+    rehber = rehber.map((r) => (r === eski ? yeni : r));
+    for (const [d, a] of dahililer) if (a === eski) dahililer.set(d, yeni);
+    if (rehberSecili === eski) rehberSecili = yeni;
+    rehberDuzenliyor = false;
+    rehberCiz();
+    await rehberYukle();
+    rehberBildir(`Güncellendi: ${yeni}`, 'tamam');
+  });
+  $('rehberAdSil').addEventListener('click', async () => {
+    const ad = rehberSecili;
+    if (!onaylandi('ad')) return;
+    rehberCiz();
+    const { data, error } = await db.from('rehber').delete().eq('ad', ad).select('ad');
+    await rehberYukle();
+    if (error || !data.length) rehberBildir('Silinemedi. Listeyi kontrol edip tekrar deneyin.');
+    else rehberBildir(`Silindi: ${ad}`, 'tamam');
   });
 
   // ---- Sayaç ve hatırlatma (bilgisayarın saatiyle) ----

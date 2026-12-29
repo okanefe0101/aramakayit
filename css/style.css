@@ -856,35 +856,28 @@ h2 .ikon {
     white-space: nowrap;
 }
 
-#rehberPencere { width: 720px; max-width: calc(100vw - 32px); }
+#rehberPencere { width: 820px; max-width: calc(100vw - 32px); }
 .rehber-ust { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .rehber-ust h2 { font-size: 18px; }
 #rehberSayi { color: var(--soluk); font-size: 12px; }
+.rehber-bolmeler { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; height: min(460px, 60vh); margin-bottom: 16px; }
+.rehber-sol { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding-right: 20px; border-right: 1px solid var(--satir); }
+.rehber-sag { overflow: auto; padding: 2px; }
+#rehberPencere input { min-width: 0; height: 36px; }
 #rehberPencere form { display: flex; gap: 8px; }
-#rehberPencere p { min-height: 20px; margin: 8px 0; color: var(--hata); font-size: 12px; overflow-wrap: anywhere; }
-#rehberPencere p > * { min-width: 0; }
-#rehberPencere p[data-tur="tamam"] { color: var(--tamam); }
-#rehberListe { max-height: min(440px, 55vh); overflow: auto; margin: 0 0 16px; padding: 0; list-style: none; border-top: 1px solid var(--satir); }
-#rehberListe li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--satir); }
-#rehberListe span { overflow-wrap: anywhere; }
-#rehberListe li > span { flex: 1; }
-#rehberListe li > input { flex: 1; min-width: 0; height: 32px; }
-#rehberListe li > .rehber-duzen { display: flex; flex: none; gap: 6px; }
-/* Rehber düğmeleri: Düzenle/Güncelle 92px, Sil/Vazgeç 80px */
-#rehberListe .ikon-dugme { justify-content: center; }
-#rehberListe .islem-grup > .sade:first-child { width: 92px; }
-#rehberListe .islem-grup > .sade:nth-child(2) { width: 80px; }
-#rehberListe .rehber-duzen > .islem-grup:last-child > .sade:first-child { width: 80px; }
-#rehberListe li > .islem-grup { flex: none; }
-#rehberListe li.onay { background: #fdf1f0; }
-#rehberListe li.onay .sade { visibility: hidden; }
+#rehberPencere form input { flex: 1; }
+#rehberListe { flex: 1; overflow: auto; margin: 0; padding: 0; list-style: none; }
+#rehberListe li { border-bottom: 1px solid var(--satir); }
+#rehberListe li:not(:has(button)) { padding: 10px; color: var(--soluk); }
+#rehberListe button { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 7px; background: none; color: var(--murekkep); font-weight: 400; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+#rehberListe button:hover { background: #f3f6fa; }
+#rehberListe button[aria-pressed="true"] { background: #eef3fc; color: var(--vurgu); font-weight: 600; }
+#rehberBaslikSatiri { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#rehberSeciliAd { width: 100%; margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.rehber-etiket { margin: 18px 0 8px; color: var(--soluk); }
+#rehberCipler { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+#rehberBos { color: var(--soluk); }
+#rehberDurum { min-height: 20px; margin: 8px 0 0; color: var(--hata); font-size: 12px; overflow-wrap: anywhere; }
+#rehberDurum[data-tur="tamam"] { color: var(--tamam); }
 
-/* Rehber dahilileri */
 #arayan.ipuclu::placeholder { color: transparent; }
-#rehberListe li { flex-wrap: wrap; }
-#rehberListe li > #rehberDuzenDahili { flex: 0 1 190px; }
-#rehberListe button.rehber-ac { flex: 1; display: flex; align-items: center; gap: 8px; padding: 6px 0; border: 0; background: none; color: inherit; font-weight: 400; text-align: left; cursor: pointer; }
-.rehber-ac b { display: inline-flex; align-items: center; gap: 3px; color: var(--vurgu); }
-.rehber-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; }
-.rehber-panel input { width: 110px; height: 32px; }
-.rehber-panel button { height: 32px; padding: 0 10px; }

@@ -4,14 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://bmvphtfofrtfdpsvcdfb.supabase.co wss://bmvphtfofrtfdpsvcdfb.supabase.co; base-uri 'none'">
-<meta name="APP_BUILD" content="61">
+<meta name="APP_BUILD" content="62">
 <title>Arama Kayıt | Acıbadem</title>
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=1">
-<link rel="stylesheet" href="css/style.css?v=44">
+<link rel="stylesheet" href="css/style.css?v=45">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" width="0" height="0" aria-hidden="true">
-<symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13.229C10.1416 13.4609 10.3097 13.6804 10.5042 13.8828C11.7117 15.1395 13.5522 15.336 14.9576 14.4722C15.218 14.3121 15.4634 14.1157 15.6872 13.8828L18.9266 10.5114C20.3578 9.02184 20.3578 6.60676 18.9266 5.11718C17.4953 3.6276 15.1748 3.62761 13.7435 5.11718L13.03 5.85978" stroke-linecap="round"/><path d="M10.9703 18.14L10.2565 18.8828C8.82526 20.3724 6.50471 20.3724 5.07345 18.8828C3.64218 17.3932 3.64218 14.9782 5.07345 13.4886L8.31287 10.1172C9.74413 8.62761 12.0647 8.6276 13.4959 10.1172C13.6904 10.3195 13.8584 10.539 14 10.7708" stroke-linecap="round"/></symbol>
 <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
 <symbol id="icon-phone" viewBox="0 0 24 24"><path d="M8.04253 9.89057L8.32962 9.54607C9.13196 8.58326 9.53312 8.10186 9.67708 7.56536C9.79932 7.10976 9.79165 6.62904 9.65494 6.17757C9.49394 5.64593 9.07762 5.17757 8.24498 4.24085C7.64122 3.56162 7.33933 3.222 6.97835 3.09096C6.67272 2.98002 6.33952 2.97023 6.0279 3.06303C5.65985 3.17264 5.33854 3.49395 4.69593 4.13656L3.87514 4.95736C3.42449 5.408 3.19917 5.63332 3.08405 5.94695C2.96892 6.26057 2.99192 6.54106 3.03791 7.10204C3.64253 14.477 9.52318 20.3577 16.8981 20.9623C17.4591 21.0083 17.7396 21.0313 18.0532 20.9161C18.3669 20.801 18.5922 20.5757 19.0428 20.125L19.8636 19.3043C20.5062 18.6616 20.8275 18.3403 20.9371 17.9723C21.03 17.6607 21.0202 17.3275 20.9092 17.0218C20.7782 16.6608 20.4386 16.359 19.7593 15.7552C18.8226 14.9226 18.3542 14.5062 17.8226 14.3452C17.3711 14.2085 16.8904 14.2009 16.4348 14.3231C15.8983 14.4671 15.4169 14.8682 14.4541 15.6706L14.1096 15.9577C11.2048 14.9894 9.00786 12.7866 8.04253 9.89057Z" stroke-linejoin="round"/></symbol>
@@ -90,12 +89,38 @@
 
 <dialog id="rehberPencere" aria-labelledby="rehberBaslik">
   <div class="rehber-ust"><h2 id="rehberBaslik">Rehber</h2><span id="rehberSayi"></span></div>
-  <form id="rehberForm" novalidate>
-    <input id="rehberAd" maxlength="100" autocomplete="off" placeholder="Birim ya da kişi adı" aria-label="Birim ya da kişi adı">
-    <button id="rehberEkle">Ekle</button>
-  </form>
-  <p id="rehberDurum" role="status"></p>
-  <ul id="rehberListe"></ul>
+  <div class="rehber-bolmeler">
+    <div class="rehber-sol">
+      <input id="rehberAra" type="search" autocomplete="off" placeholder="Ad ya da dahili ara" aria-label="Ad ya da dahili ara">
+      <ul id="rehberListe"></ul>
+      <form id="rehberForm" novalidate>
+        <input id="rehberAd" maxlength="100" autocomplete="off" placeholder="Yeni birim ya da kişi adı" aria-label="Yeni birim ya da kişi adı">
+        <button id="rehberEkle">Ekle</button>
+      </form>
+    </div>
+    <div class="rehber-sag">
+      <p id="rehberBos">Dahililerini görmek için soldan bir ad seçin.</p>
+      <div id="rehberDetay" hidden>
+        <div id="rehberBaslikSatiri">
+          <h3 id="rehberSeciliAd"></h3>
+          <button id="rehberAdDuzenle" type="button" class="sade">Adı düzenle</button>
+          <button id="rehberAdSil" type="button" class="sade">Adı sil</button>
+        </div>
+        <form id="rehberAdForm" novalidate hidden>
+          <input id="rehberYeniAd" maxlength="100" autocomplete="off" aria-label="Yeni ad">
+          <button id="rehberAdKaydet">Güncelle</button>
+          <button id="rehberAdVazgec" type="button" class="ikincil">Vazgeç</button>
+        </form>
+        <p class="rehber-etiket">Dahililer</p>
+        <div id="rehberCipler"></div>
+        <form id="rehberDahiliForm" novalidate>
+          <input id="rehberYeniDahili" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Yeni dahili yazıp Enter" aria-label="Yeni dahili">
+          <button>Ekle</button>
+        </form>
+      </div>
+      <p id="rehberDurum" role="status"></p>
+    </div>
+  </div>
   <button id="rehberKapat" type="button" class="ikincil">Kapat</button>
 </dialog>
 
@@ -118,7 +143,7 @@
 <script src="js/config.js?v=3"></script>
 <script src="js/xlsx.js?v=4"></script>
 <script src="js/konular.js?v=3"></script>
-<script src="js/app.js?v=42"></script>
+<script src="js/app.js?v=43"></script>
 <script src="update.js?v=2"></script>
 </body>
 </html>
