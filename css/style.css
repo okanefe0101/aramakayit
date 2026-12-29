@@ -872,7 +872,7 @@ h2 .ikon {
 #rehberListe button { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 7px; background: none; color: var(--murekkep); font-weight: 400; text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
 #rehberListe button span:first-child { min-width: 0; }
 #rehberListe button:hover { background: #f3f6fa; }
-#rehberListe button[aria-pressed="true"] { background: #eef3fc; color: var(--vurgu); font-weight: 600; }
+#rehberListe button[aria-pressed="true"] { background: #eef3fc; color: var(--vurgu); }
 #rehberBaslikSatiri { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #rehberSeciliAd { width: 100%; margin: 0; font-size: 17px; overflow-wrap: anywhere; }
 .rehber-etiket { margin: 18px 0 8px; color: var(--soluk); }
@@ -899,3 +899,6 @@ h2 .ikon {
 .enter-ikon { display: none; position: absolute; top: 50%; right: calc(100% + 4px); width: 16px; height: 16px; transform: translateY(-50%); color: var(--vurgu); }
 .enter-ikon .ikon { display: block; width: 16px; height: 16px; }
 .tamamlama.enter-var .enter-ikon { display: block; }
+
+/* Uzun ad tek satırda … ile kısalır; tamamı ipucunda ve sağ bölmede görünür */
+#rehberListe button span:first-child { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

@@ -437,6 +437,8 @@
       adet.textContent = numaralar(ad).length || '—';
       b.append(isim, adet);
       b.addEventListener('click', () => rehberSec(ad));
+      // İpucu yalnızca ad kesilmişse çıkar
+      b.addEventListener('mouseenter', () => { b.title = isim.scrollWidth > isim.clientWidth ? ad : ''; });
       li.append(b);
       return li;
     });
