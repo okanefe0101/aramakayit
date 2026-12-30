@@ -930,4 +930,5 @@ input:placeholder-shown + button.temizle { display: none; }
 
 /* Dahiliden gelen öneri Enter ile alınabiliyorsa kutunun sağında yazar */
 .enter-alani { display: block; position: relative; }
-.enter-etiket { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: #9aa4b2; font-size: 12px; pointer-events: none; }
+.enter-etiket { display: flex; align-items: center; gap: 4px; position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: #9aa4b2; font-size: 12px; pointer-events: none; }
+.enter-etiket .ikon { width: 14px; height: 14px; }
