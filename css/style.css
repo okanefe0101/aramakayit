@@ -899,9 +899,6 @@ h2 .ikon {
 }
 
 /* Dahili rehberde kayıtlıysa iki kutu arasında Enter simgesi (form sütun aralığı 24px) */
-.enter-ikon { display: none; position: absolute; top: 50%; right: calc(100% + 4px); width: 16px; height: 16px; transform: translateY(-50%); color: var(--vurgu); }
-.enter-ikon .ikon { display: block; width: 16px; height: 16px; }
-.tamamlama.enter-var .enter-ikon { display: block; }
 
 /* Uzun ad tek satırda … ile kısalır; tamamı ipucunda ve sağ bölmede görünür */
 #rehberListe button span:first-child { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -930,3 +927,7 @@ input:placeholder-shown + button.temizle { display: none; }
 /* Son satırın altında çizgi yok; dahili düğmesinin yan boşlukları dar */
 #rehberListe li:last-child { border-bottom: 0; }
 #rehberCipler button { padding: 0 8px; }
+
+/* Dahiliden gelen öneri Enter ile alınabiliyorsa kutunun sağında yazar */
+.enter-alani { display: block; position: relative; }
+.enter-etiket { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: #9aa4b2; font-size: 12px; pointer-events: none; }

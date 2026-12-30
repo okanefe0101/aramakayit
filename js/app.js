@@ -997,8 +997,8 @@
 
   function arayanIpucuKapat() {
     arayanIpucu = null;
+    $('enterEtiket').hidden = true;
     $('arayan').classList.remove('ipuclu');
-    $('arayan').parentElement.classList.remove('enter-var');
     $('arayanIpucu').hidden = true;
     $('arayanIpucuGizli').textContent = '';
     $('arayanIpucuSoluk').textContent = '';
@@ -1022,8 +1022,7 @@
     $('arayanIpucuSoluk').textContent = aday.slice(yazilan.length);
     $('arayanIpucu').hidden = false;
     $('arayan').classList.add('ipuclu');
-    // Simge yalnızca önerilen ad dahiliden geliyorsa görünür
-    $('arayan').parentElement.classList.toggle('enter-var', aday === dahiliAdi);
+    $('enterEtiket').hidden = !(aday === dahiliAdi && !girilen);
   }
 
   function ipucuKabul() {
